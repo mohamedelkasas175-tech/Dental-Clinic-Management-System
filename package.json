@@ -1,0 +1,11 @@
+{
+  "name": "dental-clinic-management-system",
+  "description": "Inventory, purchasing and equipment workflows for dental teams",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node demo/server.cjs",
+    "test": "node qa/run.cjs && node qa/repeat.cjs && node qa/demo.cjs",
+    "test:qr": "python3 qa/qr.py"
+  }
+}

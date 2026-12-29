@@ -1,0 +1,38 @@
+# Local credentials and Apps Script linkage
+.env
+.env.*
+.clasp*
+**/CLINIC_*
+**/credentials*
+**/secrets*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/token*.json
+# Local runtime and editor state
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+.idea/
+.vscode/
+# Workbooks, attachments, logs and offline handovers
+*.xls*
+*.csv
+*.tsv
+*.jsonl
+*.pdf
+*.doc*
+*.zip
+*.bak
+*.png
+*.jpe?g
+*.webp
+*.gif
+exports/
+backups/
+private/
+

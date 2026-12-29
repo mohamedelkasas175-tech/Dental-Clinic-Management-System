@@ -1,0 +1,52 @@
+
+// Inventory acceptance | fixtures only
+const qaUser='Manager',tok='x'.repeat(72),newId=()=>crypto.randomUUID();
+authConfig_.accounts={Manager:{},Reception:{},Secretary:{}};
+const use=who=>{const issued=Date.now(),k=sessionKey_(tok);cache.set(k,JSON.stringify({who,issued}));cache.set(k+":seen",String(issued))};use(qaUser);
+const useApp=(fn,...args)=>clinicCall(tok,fn,args),stock=()=>useApp('stockOverview'),get=id=>useApp('stockCard',id);
+function tx(id,type,qty,batch='',extra={}){return {id,type,qty,batch,version:get(id).version,request:newId(),note:'QA test',...extra}}
+const post=x=>useApp('postStock',x);
+eq(stock().items.length,2);
+eq(get('M2').balance,5);
+const movement=tx('M2','Receive',7,'L1',{expiry:iso(5),supplier:'S1'});
+eq(post(movement).after,12);
+eq(post(movement).replay,true);
+eq(get('M2').balance,12);
+fails(()=>post({...movement,qty:22}),/different|changed/);
+fails(()=>post({...movement,request:newId()}),/changed/);
+eq(post(tx('M2','Receive',2,'L2',{expiry:iso(1)})).after,14);
+eq(get('M2').lots.length,3);
+eq(post(tx('M2','Issue',3)).after,11);
+eq(get('M2').lots.find(x=>x.code==='L1').qty,6);
+eq(get('M2').lots.find(x=>x.code==='L2')?.qty||0,0);
+eq(get('M2').used30,3);
+eq(get('M2').monthUse,3);
+eq(get('M2').suggest,0);
+fails(()=>post(tx('M2','Issue',7,'L1')),/available|enough|balance/);
+fails(()=>post(tx('M2','Issue',12)),/available|enough|balance/);
+fails(()=>post(tx('M2','Receive',1,'L1',{expiry:iso(10)})),/batch|expiry/);
+fails(()=>post(tx('M2','Receive',1,'L3',{supplier:'ZZ'})),/supplier/);
+eq(post(tx('M2','Count',2,'L1')).after,7);
+eq(get('M2').suggest,1);
+eq(post(tx('M2','Count',2,'L1')).after,7);
+eq(post(tx('M2','Count',0,'L1')).after,5);
+eq(get('M2').used30,3);
+fails(()=>post(tx('M2','Count',-1,'OPENING')),/quantity|amount/);
+fails(()=>post(tx('M2','Issue',0)),/quantity|amount/);
+fails(()=>post(tx('M2','Count',3,'OPENING',{note:''})),/reason|note/);
+eq(get('M2').balance,5);eq(get('M2').used30,3);
+eq(post(tx('M2','Assign',3,'B3',{expiry:iso(-1)})).after,5);
+eq(get('M2').usable,2);eq(get('M2').expired,3);
+fails(()=>post(tx('M2','Issue',1,'B3')),/expired/);
+fails(()=>post(tx('M2','Issue',3)),/available|enough/);
+eq(post(tx('M2','Discard',3,'B3')).after,2);
+eq(get('M2').expired,0);eq(get('M2').used30,3);
+eq(post(tx('M1','Receive',12,'L-A',{expiry:iso(25)})).after,12);
+eq(useApp('getExecutiveNotifications',{type:'Expiry'}).total,1);
+eq(get('M1').usable,12);
+eq(post(tx('M1','Issue',1.125)).after,10.875);
+eq(get('M1').monthUse,1.125);
+eq(post(tx('M1','Issue',.875)).after,10);
+eq(get('M1').monthUse,2);
+eq(get('M1').history.length,3);
+

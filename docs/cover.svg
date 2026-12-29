@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="326" viewBox="0 0 1320 326" role="img" aria-labelledby="title">
+<title id="title">Dental clinic operations. Inventory, procurement and equipment service.</title>
+<defs>
+  <linearGradient id="bg" x2="1" y2=".4"><stop stop-color="#0C2038"/><stop offset=".63" stop-color="#123F54"/><stop offset="1" stop-color="#086E70"/></linearGradient>
+  <linearGradient id="milk" x1=".23" y1="0" x2=".72" y2="1"><stop stop-color="#fff"/><stop offset=".57" stop-color="#e3fcfa"/><stop offset="1" stop-color="#7be1d6"/></linearGradient>
+  <pattern id="p" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#79eada" opacity=".35"/></pattern>
+</defs>
+<rect width="1320" height="326" fill="url(#bg)" rx="24"/>
+<path d="M670 0H1296Q1320 0 1320 24V302Q1320 326 1296 326H670Z" fill="url(#p)"/>
+<g transform="translate(1050 161)" stroke="#86eadc" fill="none">
+  <circle r="113" opacity=".7"/><circle r="141" opacity=".45"/><circle r="176" opacity=".32"/><circle r="221" opacity=".18"/><circle r="268" opacity=".14"/>
+  <path d="M-112 -60L-148 -96H-226M114 46L155 87H219M-96 94L-132 130H-186" opacity=".8"/>
+  <circle cx="-226" cy="-96" r="6" fill="#93f4d4"/><circle cx="219" cy="87" r="6" fill="#93f4d4"/><circle cx="-186" cy="130" r="5" fill="#93f4d4"/>
+  <circle r="95" fill="#143a4e" stroke="none"/>
+  <g transform="rotate(11)">
+    <path d="M0 -54C-50 -75 -84 -40 -53 7C-40 25 -44 62 -26 71C-10 78 -15 12 0 12C15 12 10 78 26 71C44 62 40 25 53 7C84 -40 50 -75 0 -54Z" fill="url(#milk)" stroke="none"/>
+    <path d="M-5 -52L15 -45M-37 -38Q-49 -31 -42 -14" stroke="#77cec7" stroke-linecap="round" stroke-width="6"/>
+  </g>
+  <path d="M55 -110L60 -90L80 -85L60 -80L55 -60L50 -80L30 -85L50 -90ZM-86 14L-82 27L-69 31L-82 35L-86 48L-90 35L-103 31L-90 27Z" fill="#ecffc3" stroke="none"/>
+</g>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+ <rect x="62" y="52" width="28" height="28" rx="7" fill="#84edcf"/><path d="M69 66H83M76 59V73" stroke="#10394a" stroke-width="4"/>
+ <text x="106" y="73" font-size="18" font-weight="bold" letter-spacing="3.2" fill="#9befdd">CLINIC OPERATIONS</text>
+ <text x="58" y="156" font-size="58" font-weight="bold" letter-spacing="-2" fill="#fff">Dental Clinic</text>
+ <text x="58" y="218" font-size="58" font-weight="bold" letter-spacing="-2" fill="#fff">Management System</text>
+ <text x="62" y="274" font-size="23" fill="#bfdfeb">Inventory  ·  Purchasing  ·  Equipment  ·  Maintenance</text>
+</g>
+</svg>

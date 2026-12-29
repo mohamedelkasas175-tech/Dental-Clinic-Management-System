@@ -1,0 +1,60 @@
+// Only synthetic fixtures. No real session or account is read from the project.
+const users=['Manager','Reception','Secretary'];
+const loginData=new Map();
+authConfig_.accounts={};
+for(const name of users){
+ const pw=crypto.randomBytes(28).toString('hex'),seed=crypto.randomUUID();
+ loginData.set(name,pw);authConfig_.accounts[name]=qaAccount(name,pw);
+}
+const realSnap=clinicExecSnapshot_,realCache=CacheService.getScriptCache,readClock=Date.now;
+let scans=0,now=Date.now(),writes=0;
+Date.now=()=>now;
+clinicExecSnapshot_=()=>{scans++;return realSnap()};
+CacheService.getScriptCache=()=>({...realCache(),putAll:items=>{writes++;Object.keys(items).forEach(k=>cache.set(k,items[k]))}});
+const login=(n='Manager',flag='open')=>clinicLogin(n,qaProof(n,loginData.get(n)),flag);
+try{
+ const a=login();
+ eq(writes,1);eq(scans,0);eq(a.dashboard,undefined);eq(actor_(a.token),'Manager');
+ eq(clinicCall(a.token,'governance',[{action:'Sign in'}]).rows.length,1);
+ const first=clinicCall(a.token,'getExecutiveOverview',[]);
+ eq(scans,1);eq(first.equipment,61);eq('alerts' in first,false);
+ const warm=login('Reception');
+ eq(scans,1);eq(warm.dashboard.equipment,first.equipment);eq(warm.overviewAge,0);
+ eq(warm.token===a.token,false);eq(JSON.stringify(warm.dashboard).includes(a.token),false);
+ fails(()=>clinicCall(warm.token,'governance',[]),/Access denied/);
+ eq(login('Secretary',false).dashboard,undefined);eq(scans,1);
+ eq(clinicCall(warm.token,'getExecutiveOverview',[]).equipment,61);eq(scans,2);
+ const dirty=overviewSlot_(false);
+ eq(!!dirty,true);
+ clinicCall(warm.token,'addSettingItem',['departments','Temporary QA room']);
+ eq(overviewSlot_(false),'');eq(login('Secretary').dashboard,undefined);
+ eq(scans,2);
+ clinicCall(a.token,'getExecutiveOverview',[]);eq(overviewSlot_(false)!==dirty,true);
+ now+=89999;eq(login().dashboard.equipment,61);now++;eq(login().dashboard,undefined);
+ const live=clinicCall(a.token,'getExecutiveOverview',[]);
+ const key=overviewSlot_(false),saved=cache.get(key);
+ eq(JSON.stringify(live).includes('token'),false);eq(saved.includes('vault'),false);
+ for(const n of users)eq(saved.includes(loginData.get(n)),false);
+ cache.set(key,'{');eq(login().dashboard,undefined);
+ cache.set(key,JSON.stringify({at:now,data:{executive:{today:'2001-01-01'}}}));
+ eq(login().dashboard,undefined);
+ cache.set(key,saved);
+ const prior=clinicExecSnapshot_;clinicExecSnapshot_=()=>{forgetOverview_();return prior()};
+ eq(getExecutiveOverview_().equipment,61);eq(login().dashboard,undefined);
+ clinicExecSnapshot_=prior;
+ const version=overviewSlot_(true);
+ fails(()=>mutate_(()=>{throw Error('Write interrupted')}),/interrupted/);
+ eq(overviewSlot_(false),'');eq(version!=='',true);
+ const oldLedger=ledger_;ledger_=()=>{throw Error('Audit unavailable')};
+ const before=writes;fails(()=>login(),/Audit unavailable/);eq(writes,before);ledger_=oldLedger;
+ const backupCache=CacheService.getScriptCache;
+ CacheService.getScriptCache=()=>({...realCache(),get:k=>{if(k===overviewKey_)throw Error('No summary cache');return cache.get(k)||null}});
+ eq(login().dashboard,undefined);eq(getExecutiveOverview_().equipment,61);
+ CacheService.getScriptCache=backupCache;
+ eq(clinicLogout(a.token),true);fails(()=>clinicCall(a.token,'getExecutiveOverview',[]),/SESSION_EXPIRED/);
+ eq(backend.split('return mutate_(()=>{').length-1,3);
+ eq(web.includes("pendingDevice?false:'open'"),true);
+ eq(web.includes('Refresh for live data'),true);
+ eq(web.includes('function loginTiming_('),false);
+}finally{Date.now=readClock;clinicExecSnapshot_=realSnap;CacheService.getScriptCache=realCache}
+console.log(count,'progressive login, audit and dashboard freshness assertions passed');
