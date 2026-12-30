@@ -1,5 +1,12 @@
 # Change log
 
+## 2026-12-30 · Authentication compatibility and maintenance
+
+- Added controlled support for existing account records while keeping fresh v2 provisioning as the default.
+- Made page initialization independent of JavaScript comments. Reject missing or repeated configuration slots.
+- Added synthetic template, role, vault, sign-out and provisioning checks, including interrupted writes.
+- Updated the operator guide, contribution checklist and public-tree checks.
+
 ## 2026-12-29 · Initial public edition
 
 - Published the Google Apps Script source with a generic clinic identity and an original SVG illustration.

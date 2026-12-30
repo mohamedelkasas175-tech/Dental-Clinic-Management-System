@@ -4,10 +4,19 @@
 
 A dental team can use this application to decide what to reorder, find a device's service history and trace a stock adjustment back to the person who recorded it. The application runs on **Google Apps Script and Google Sheets**. A local Node.js demo runs the same interface and business logic against an in-memory workbook.
 
-[Run the demo](#run-the-demo) · [Workflow guide](docs/WORKFLOWS.md) · [Architecture](docs/ARCHITECTURE.md) · [Workbook setup](docs/SETUP.md) · [Tests](docs/TESTING.md) · [Security](SECURITY.md)
+[Run the demo](#run-the-demo) · [Workflow guide](docs/WORKFLOWS.md) · [Architecture](docs/ARCHITECTURE.md) · [Workbook setup](docs/SETUP.md) · [Tests](docs/TESTING.md) · [Security](SECURITY.md) · [Account recovery](docs/MAINTENANCE.md) · [Contributing](CONTRIBUTING.md)
 
 > [!IMPORTANT]
 > This public edition uses fictional records. Keep patient information, personal documents, real staff credentials and operational backups out of the demo. The project focuses on clinic operations. Scheduling patient appointments, clinical charts and billing are outside its scope.
+
+## Choose a starting point
+
+| Goal | First step |
+| --- | --- |
+| Try the app without Google | Run the local demo below |
+| Maintain a sandbox | Follow the [operator guide](docs/MAINTENANCE.md) |
+| Investigate a login problem | Check the [template contract](docs/MAINTENANCE.md#rendering-contract) before changing any settings |
+| Verify a change | Run the [test suites](docs/TESTING.md) with generated data |
 
 ## Run the demo
 
@@ -81,7 +90,9 @@ flowchart LR
 npm test
 ```
 
-The main run checks **1,081 assertions**. The same command also exercises **36 stock reconciliation rounds** and the **three demo roles** through the local transport. Optional QR read-back covers 61 labels with additional system dependencies. See [how results are counted](docs/TESTING.md).
+The reference check flags common private exports and broken relative documentation links. A separate compatibility test renders the sign-in template with and without comments and exercises three synthetic accounts. The main run checks **1,081 assertions**. The same command also exercises **36 stock reconciliation rounds** and the **three demo roles** through the local transport. Optional QR read-back covers 61 labels with additional system dependencies. See [how results are counted](docs/TESTING.md).
+
+Run `npm run test:provision` with Python 3.10+ and the `cryptography` package to check a full rotation against the application. No real accounts are required.
 
 For a private, disposable Google environment, follow [the sandbox setup](docs/SETUP.md). This repository has no automatic deployment path. The [change log](CHANGELOG.md) tracks the public edition.
 

@@ -17,6 +17,8 @@ The browser derives a value using PBKDF2-HMAC-SHA256 with 600,000 iterations. Th
 
 The account view demonstrates an explicit **recoverable password** design. Manager confirms a separate viewing operation. An encrypted AES-256-GCM payload is unlocked in the browser using a separate salt and a 1,000,000-iteration derivation. Display ends after 30 seconds, on hiding the document, on loss of focus after reveal, or when the session ends. The confirmation event is audited.
 
+Existing `bound-v1` fixtures have a separate compatibility path for their original vault envelope. Newly generated settings always use the current v2 format. Configuration and template mismatches stop page construction. The [operator guide](docs/MAINTENANCE.md) explains rotation and why a staff directory edit never changes a login.
+
 Anyone controlling a Manager account and its password can view all three passwords. Visibility timers cannot prevent screenshots. For independent users, prefer a reset-based workflow or managed identity and remove the recoverable vault before handling sensitive data. See the [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
 
 ## Rotation and files

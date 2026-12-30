@@ -36,3 +36,9 @@ exports/
 backups/
 private/
 
+# Local account records and standalone exports
+private-clinic-config/
+private-dental-config/
+*Logins*.txt
+*Access*.txt
+*credentials*.json

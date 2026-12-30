@@ -5,7 +5,8 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "node demo/server.cjs",
-    "test": "node qa/run.cjs && node qa/repeat.cjs && node qa/demo.cjs",
+    "test": "node qa/reference.cjs && node qa/run.cjs && node qa/auth-template.cjs && node qa/repeat.cjs && node qa/demo.cjs",
+    "test:provision": "python3 -B qa/provision.py",
     "test:qr": "python3 qa/qr.py"
   }
 }

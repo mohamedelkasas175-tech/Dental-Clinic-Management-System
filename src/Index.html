@@ -3930,9 +3930,19 @@ document.addEventListener('invalid',e=>{if(e.target.closest('#mainContent'))clin
 for(const type of ['input','change'])document.addEventListener(type,e=>{if(e.target.matches('input,select,textarea'))clinicClear(e.target);});
 // No password, derived credential or unlocked data is saved in browser storage.
 const clinicPublicSalt='__CLINIC_PUBLIC_SALT__';
+// HtmlService may remove comments. The server replaces this whole declaration.
+const accountSalts=null;
 async function deriveCredential(name,pass,purpose){
  if(!/^[0-9a-f]{48}$/.test(clinicPublicSalt)||!window.crypto?.subtle)throw Error('Secure login unavailable');
- const enc=new TextEncoder(),input=enc.encode(pass);
+ const enc=new TextEncoder();
+ let input;
+ if(accountSalts){
+  const id=String(name).trim().toLowerCase();
+  const salt=Object.prototype.hasOwnProperty.call(accountSalts,id)?accountSalts[id]:accountSalts.manager;
+  const preimage=enc.encode(salt+':'+pass.slice(0,128));
+  try{input=new Uint8Array(await window.crypto.subtle.digest('SHA-256',preimage))}
+  finally{preimage.fill(0)}
+ }else input=enc.encode(pass);
  const raw=await window.crypto.subtle.importKey('raw',input,'PBKDF2',false,['deriveBits']);
  input.fill(0);
  const nonce=enc.encode('Clinic-v2:'+clinicPublicSalt+':'+purpose+':'+String(name).trim().toLowerCase());
@@ -4099,8 +4109,8 @@ function vaultView(){
    try{
     const bytes=x=>Uint8Array.from(atob(x),ch=>ch.charCodeAt(0));
     if(!valid())return;
-    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(v.salt),iterations:1000000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-    const data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(v.iv),additionalData:new TextEncoder().encode('Clinic-v2:manager-vault')},key,bytes(v.blob))));
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(v.salt),...(v.compat?{iterations:600000}:{iterations:1000000}),hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(v.iv),...(v.compat?{}:{additionalData:new TextEncoder().encode('Clinic-v2:manager-vault')})},key,bytes(v.blob))));
     if(!valid()){button.disabled=false;message.textContent='';return}
     form.hidden=true;message.textContent='';
     for(const [u,p] of Object.entries(data)){

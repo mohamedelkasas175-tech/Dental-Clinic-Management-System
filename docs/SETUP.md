@@ -42,13 +42,13 @@ The code reads configuration at startup. A missing binding is expected to stop e
 
 ## 3. Generate fresh sandbox configuration
 
-Use Python 3 with the `cryptography` package on a trusted machine. In a terminal with the repository as the working directory, run the following command. The output directory must be new and outside the checkout.
+Use Python 3.10+ with the `cryptography` package on a trusted machine. In a terminal with the repository as the working directory, run the following command. The output directory must be new and outside the checkout.
 
 ```sh
 python3 tools/provision.py release ../private-dental-config
 ```
 
-The generator prompts twice for each of three distinct, 16–128 character ASCII passwords. Use randomly generated, disposable values. The `release` argument selects the configuration layout consumed by `src/Code.gs`. It performs no deployment. The helper produces two files for use as private settings. Never commit them.
+The generator prompts twice for each of three distinct, 16–128 character printable ASCII passwords without spaces. Use randomly generated, disposable values. The `release` argument selects the configuration layout consumed by `src/Code.gs`. It performs no deployment. The helper produces two files for use as private settings. Never commit them.
 
 In **Script Properties**, configure these six keys. Preserve the purchase journal across subsequent configuration changes.
 
@@ -62,6 +62,8 @@ In **Script Properties**, configure these six keys. Preserve the purchase journa
 | `CLINIC_APPROVAL` | `sandbox-v1`, set last. This is a compatibility flag, not a secret |
 
 After configuring a new sandbox, use its test deployment with the authorized editor account. If you used a placeholder, its versioned URL will continue to show that page until you select the configured version **on that sandbox only**. Remove temporary configuration copies from the working machine once transferred and secured.
+
+For rotation, lost passwords and rollback, use [the maintenance guide](MAINTENANCE.md).
 
 ## 4. Verify the sandbox
 

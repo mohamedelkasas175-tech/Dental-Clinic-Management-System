@@ -4,18 +4,28 @@ function authSettings_(raw,pepper,env){
  let a;try{a=JSON.parse(raw)}catch(_){stop()}
  const code=x=>typeof x==='string'&&/^[A-Za-z0-9+/]{43}=$/.test(x);
  const names=['Manager','Reception','Secretary'];
+ // Existing installations may supply the compatible bound-v1 format.
+ const migrated=!!a && a.format==='bound-v1';
+ if(a && a.format!==undefined&&!migrated)stop();
+ if(migrated && (!a.userSalts||!names.every(n=>typeof a.userSalts[n]==='string'&&/^[0-9a-f]{32}$/i.test(a.userSalts[n]))))stop();
  if(!a||a.v!==2||a.env!==env||!code(pepper)||!/^[a-f0-9]{48}$/.test(a.seed||'')||
     !a.accounts||Object.keys(a.accounts).length!==3||!names.every(n=>a.accounts[n]&&code(a.accounts[n].login))||
     !code(a.accounts.Manager.view)||new Set([...names.map(n=>a.accounts[n].login),a.accounts.Manager.view]).size!==4||
-    !a.vault||!/^[A-Za-z0-9+/]{32}$/.test(a.vault.salt||'')||!/^[A-Za-z0-9+/]{16}$/.test(a.vault.iv||'')||
+    !a.vault||!(migrated?/^[A-Za-z0-9+/]{22}==$/:/^[A-Za-z0-9+/]{32}$/).test(a.vault.salt||'')||!/^[A-Za-z0-9+/]{16}$/.test(a.vault.iv||'')||
     !/^[A-Za-z0-9+/]{65,2600}={0,2}$/.test(a.vault.blob||''))stop();
  // Return only expected fields. Only the authenticated manager can receive the sealed payload.
- return {accounts:a.accounts,seed:a.seed,pepper,vault:{iv:a.vault.iv,salt:a.vault.salt,blob:a.vault.blob},env}
+ const userSalts=migrated?Object.fromEntries(names.map(n=>[n.toLowerCase(),a.userSalts[n]])):null;
+ return {accounts:a.accounts,seed:a.seed,pepper,userSalts,vault:{iv:a.vault.iv,salt:a.vault.salt,blob:a.vault.blob,compat:migrated},env}
 }
 function accessPage_(){
  const page=HtmlService.createHtmlOutputFromFile('Index').getContent();
- if(!page.includes('__CLINIC_PUBLIC_SALT__'))throw Error('Authentication page mismatch.');
- return HtmlService.createHtmlOutput(page.replace('__CLINIC_PUBLIC_SALT__',authConfig_.seed))
+ // HtmlService can remove JS comments before substitution. Match the declaration instead.
+ const slot=/\bconst\s+accountSalts\s*=[^;\r\n]*\bnull\s*;/g;
+ if((page.match(/__CLINIC_PUBLIC_SALT__/g)||[]).length!==1||(page.match(slot)||[]).length!==1)
+   throw Error('Authentication page mismatch.');
+ const declaration='const accountSalts='+JSON.stringify(authConfig_.userSalts)+';';
+ const rendered=page.replace('__CLINIC_PUBLIC_SALT__',authConfig_.seed).replace(slot,()=>declaration);
+ return HtmlService.createHtmlOutput(rendered)
 }
 function clinicReleaseConfig_(p,scriptId){
  const stop=()=>{throw Error('Clinic release is not configured or approved.')};

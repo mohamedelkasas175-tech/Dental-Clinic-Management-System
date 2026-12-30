@@ -10,10 +10,14 @@ Run the commands below in the repository root using Node.js 22 or newer. No Goog
 npm test
 ```
 
+The optional `npm run test:provision` command requires Python 3.10+, the cryptography package and Node.js. It checks invalid inputs, restrictive file creation, cleanup after interrupted writes, new session scope and a complete Manager rotation against the browser and server code. Only generated fixtures are passed through a local pipe. Never use private configuration with these tests.
+
 To isolate a failure, run one suite at a time.
 
 | Command | Expected result |
 | --- | --- |
+| `node qa/reference.cjs` | Public distribution and relative documentation link checks |
+| `node qa/auth-template.cjs` | Template transformation and compatibility tests for all three roles |
 | `node qa/run.cjs` | 1,081 assertions across application, browser logic and configuration suites |
 | `node qa/repeat.cjs` | 36 accepted movements, 72 stale writes rejected, 36 retries recognised, 36 ledger rows |
 | `node qa/demo.cjs` | Manager, Reception and Secretary complete the local transport checks |

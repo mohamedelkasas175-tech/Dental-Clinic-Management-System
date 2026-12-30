@@ -12,7 +12,7 @@ The demo binds to `127.0.0.1`, accepts only its own host and origin for RPC writ
 
 | Function | Input | Responsibility |
 | --- | --- | --- |
-| `doGet` | Web app request | Builds the login page with the public derivation seed |
+| `doGet` | Web app request | Builds the login page with the public derivation seed and format-specific parameters |
 | `clinicLogin` | Account, derived input, initial view | Applies attempt limits, records access, issues a session and may include a recent summary |
 | `clinicCall` | Session, method, positional arguments | Checks the session and dispatches allowed application operations |
 | `clinicVault` | Session and separate confirmation input | Verifies Manager again and returns the encrypted demonstration vault |
